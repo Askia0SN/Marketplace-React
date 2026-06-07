@@ -35,7 +35,7 @@ function HomePage() {
           <li>API Laravel configuree</li>
           <li>React Router installe</li>
           <li>AuthContext et CartContext en place</li>
-          <li>Routes protegees preparees</li>
+          <li>Catalogue connecte a l'API</li>
         </ul>
         {user && (
           <p className="muted">
