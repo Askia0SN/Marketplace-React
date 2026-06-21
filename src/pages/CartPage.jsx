@@ -1,0 +1,12 @@
+import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import StatusMessage from '../components/StatusMessage'
+import { useCart } from '../hooks/useCart'
+import { resolveMediaUrl } from '../services/api'
+import { formatPrice } from '../utils/formatters'
+
+function CartPage() {
+  const { clearCart, isLoadingCart, items, removeCartItem, total, updateCartItem } = useCart()
+  return <section className="content-page"><div className="section-heading"><p className="eyebrow">Commande</p><h1>Votre panier</h1><p>{items.reduce((sum, item) => sum + item.quantity, 0)} article(s)</p></div>{isLoadingCart ? <StatusMessage message="Synchronisation du panier..." type="info" /> : items.length === 0 ? <div className="panel empty-state"><ShoppingBag size={42} /><h2>Votre panier est vide</h2><Link className="primary-button" to="/products">Explorer les produits</Link></div> : <div className="cart-layout"><div className="cart-list">{items.map((item) => <article className="cart-item" key={item.id}><div className="cart-image">{item.product?.image && <img alt={item.product.title} src={resolveMediaUrl(item.product.image)} />}</div><div className="cart-item-copy"><Link to={`/products/${item.product?.id}`}><strong>{item.product?.title}</strong></Link><span>{item.seller?.name}</span><b>{formatPrice(item.product?.effective_price ?? item.product?.price)}</b></div><div className="quantity-stepper"><button disabled={item.quantity <= 1} onClick={() => updateCartItem(item.id, item.quantity - 1)} title="Retirer une unite"><Minus size={16} /></button><span>{item.quantity}</span><button disabled={item.quantity >= item.product?.quantity} onClick={() => updateCartItem(item.id, item.quantity + 1)} title="Ajouter une unite"><Plus size={16} /></button></div><strong>{formatPrice(item.subtotal)}</strong><button className="small-icon-button danger" onClick={() => removeCartItem(item.id)} title="Retirer du panier"><Trash2 size={18} /></button></article>)}</div><aside className="order-summary"><h2>Recapitulatif</h2><p><span>Sous-total</span><strong>{formatPrice(total)}</strong></p><p><span>Livraison</span><strong>Gratuite</strong></p><div className="summary-total"><span>Total</span><strong>{formatPrice(total)}</strong></div><Link className="primary-button full-width" to="/checkout">Passer la commande</Link><button className="text-button" onClick={clearCart} type="button">Vider le panier</button></aside></div>}</section>
+}
+export default CartPage

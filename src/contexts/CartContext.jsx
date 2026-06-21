@@ -24,6 +24,7 @@ export function CartProvider({ children }) {
   const { isAuthenticated } = useAuth()
   const [items, setItems] = useState(readLocalCart)
   const [isLoadingCart, setIsLoadingCart] = useState(false)
+  const [total, setTotal] = useState('0.00')
 
   useEffect(() => {
     localStorage.setItem(CART_KEY, JSON.stringify(items))
@@ -40,6 +41,7 @@ export function CartProvider({ children }) {
       const nextItems = data.items ?? data.data ?? data.cart_items ?? data
       const normalizedItems = Array.isArray(nextItems) ? nextItems : []
       setItems(normalizedItems)
+      setTotal(data.total ?? '0.00')
       return normalizedItems
     } finally {
       setIsLoadingCart(false)
@@ -113,6 +115,7 @@ export function CartProvider({ children }) {
     }
 
     setItems([])
+    setTotal('0.00')
   }, [isAuthenticated])
 
   const value = useMemo(
@@ -123,6 +126,7 @@ export function CartProvider({ children }) {
       items,
       refreshCart,
       removeCartItem,
+      total,
       updateCartItem,
     }),
     [
@@ -132,6 +136,7 @@ export function CartProvider({ children }) {
       items,
       refreshCart,
       removeCartItem,
+      total,
       updateCartItem,
     ],
   )
