@@ -91,4 +91,23 @@ export const getApiErrorMessage = (error) => {
 
 export const getValidationErrors = (error) => error.response?.data?.errors ?? {}
 
+export const resolveMediaUrl = (url) => {
+  if (!url) {
+    return null
+  }
+
+  try {
+    const mediaUrl = new URL(url)
+    const apiOrigin = new URL(API_URL).origin
+
+    if (['localhost', '127.0.0.1'].includes(mediaUrl.hostname) && !mediaUrl.port) {
+      return `${apiOrigin}${mediaUrl.pathname}`
+    }
+
+    return mediaUrl.toString()
+  } catch {
+    return url
+  }
+}
+
 export default api

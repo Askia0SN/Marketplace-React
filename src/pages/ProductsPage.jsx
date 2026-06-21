@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import StatusMessage from '../components/StatusMessage'
 import { useCart } from '../hooks/useCart'
-import api, { getApiErrorMessage } from '../services/api'
+import api, { getApiErrorMessage, resolveMediaUrl } from '../services/api'
 
 function ProductsPage() {
   const { addToCart } = useCart()
@@ -117,7 +117,7 @@ function ProductsPage() {
             <article className="product-card" key={product.id}>
               <div className="product-image">
                 {product.image ? (
-                  <img alt={product.title} src={product.image} />
+                  <img alt={product.title} src={resolveMediaUrl(product.image)} />
                 ) : (
                   <span>{product.title?.slice(0, 2).toUpperCase()}</span>
                 )}
