@@ -67,8 +67,8 @@ function ProductsPage() {
       <div className="filter-bar filter-wrap">
         <input name="q" onChange={updateFilter} placeholder="Rechercher un produit" type="search" value={filters.q} />
         <select name="category_id" onChange={updateFilter} value={filters.category_id}><option value="">Toutes les categories</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select>
-        <input min="0" name="min_price" onChange={updateFilter} placeholder="Prix min." type="number" value={filters.min_price} />
-        <input min="0" name="max_price" onChange={updateFilter} placeholder="Prix max." type="number" value={filters.max_price} />
+        <input min="0" name="min_price" onChange={updateFilter} placeholder="Prix min. FCFA" type="number" value={filters.min_price} />
+        <input min="0" name="max_price" onChange={updateFilter} placeholder="Prix max. FCFA" type="number" value={filters.max_price} />
         <select name="sort" onChange={updateFilter} value={filters.sort}><option value="newest">Plus recents</option><option value="popular">Populaires</option><option value="cheapest">Moins chers</option><option value="most_rated">Mieux notes</option></select>
       </div>
       <StatusMessage message={message} type={message.includes('ajoute') ? 'success' : 'error'} />

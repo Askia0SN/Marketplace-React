@@ -14,6 +14,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import api, { resolveMediaUrl } from '../services/api'
+import { formatPrice } from '../utils/formatters'
 
 const categoryItems = (payload) => payload.data ?? payload.value ?? payload ?? []
 
@@ -185,7 +186,7 @@ function HomePage() {
                   </button>
                 </div>
                 <h3>{product.title}</h3>
-                <strong>{product.effective_price ?? product.price} EUR</strong>
+                <strong>{formatPrice(product.effective_price ?? product.price)}</strong>
               </article>
             ))}
           </div>
