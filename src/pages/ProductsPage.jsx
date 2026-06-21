@@ -1,153 +1,79 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import Pagination from '../components/Pagination'
+import ProductCard from '../components/ProductCard'
 import StatusMessage from '../components/StatusMessage'
+import { useAuth } from '../hooks/useAuth'
 import { useCart } from '../hooks/useCart'
-import api, { getApiErrorMessage, resolveMediaUrl } from '../services/api'
+import api, { getApiErrorMessage } from '../services/api'
 
 function ProductsPage() {
+  const { isAuthenticated } = useAuth()
   const { addToCart } = useCart()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [categories, setCategories] = useState([])
-  const [filters, setFilters] = useState({
-    category_id: '',
-    q: '',
-    sort: 'newest',
-  })
+  const [products, setProducts] = useState([])
+  const [pagination, setPagination] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [message, setMessage] = useState('')
-  const [pagination, setPagination] = useState(null)
-  const [products, setProducts] = useState([])
 
-  const query = useMemo(() => {
-    const params = new URLSearchParams({ per_page: '12' })
-
-    Object.entries(filters).forEach(([key, value]) => {
-      if (value) {
-        params.set(key, value)
-      }
-    })
-
-    return params.toString()
-  }, [filters])
+  const filters = useMemo(() => ({
+    category_id: searchParams.get('category_id') ?? '',
+    max_price: searchParams.get('max_price') ?? '',
+    min_price: searchParams.get('min_price') ?? '',
+    page: searchParams.get('page') ?? '1',
+    q: searchParams.get('q') ?? '',
+    seller_id: searchParams.get('seller_id') ?? '',
+    sort: searchParams.get('sort') ?? 'newest',
+  }), [searchParams])
 
   useEffect(() => {
-    const loadInitialData = async () => {
+    const load = async () => {
       setIsLoading(true)
       setMessage('')
-
       try {
+        const query = new URLSearchParams({ ...filters, per_page: '12' })
+        Object.entries(filters).forEach(([key, value]) => !value && query.delete(key))
         const [productsResponse, categoriesResponse] = await Promise.all([
           api.get(`/products?${query}`),
           api.get('/categories'),
         ])
-
         setProducts(productsResponse.data.data ?? [])
         setPagination(productsResponse.data.pagination ?? null)
-        setCategories(
-          categoriesResponse.data.data ??
-            categoriesResponse.data.value ??
-            categoriesResponse.data ??
-            [],
-        )
+        setCategories(categoriesResponse.data ?? [])
       } catch (error) {
         setMessage(getApiErrorMessage(error))
       } finally {
         setIsLoading(false)
       }
     }
+    load()
+  }, [filters])
 
-    loadInitialData()
-  }, [query])
-
-  const updateFilter = (event) => {
-    setFilters((currentFilters) => ({
-      ...currentFilters,
-      [event.target.name]: event.target.value,
-    }))
+  const updateFilter = ({ target }) => {
+    const next = new URLSearchParams(searchParams)
+    target.value ? next.set(target.name, target.value) : next.delete(target.name)
+    next.delete('page')
+    setSearchParams(next)
   }
 
-  const handleAddToCart = async (productId) => {
-    try {
-      await addToCart(productId, 1)
-      setMessage('Produit ajoute au panier.')
-    } catch (error) {
-      setMessage(getApiErrorMessage(error))
-    }
+  const runAction = async (action, success) => {
+    try { await action(); setMessage(success) } catch (error) { setMessage(getApiErrorMessage(error)) }
   }
 
   return (
-    <section className="products-page">
-      <div className="section-heading">
-        <p className="eyebrow">Catalogue</p>
-        <h1>Produits</h1>
-        <p>Liste publique avec recherche, categorie et tri.</p>
+    <section className="products-page content-page">
+      <div className="section-heading"><p className="eyebrow">Catalogue</p><h1>Trouver le bon produit</h1><p>Filtrez les annonces par categorie, prix ou popularite.</p></div>
+      <div className="filter-bar filter-wrap">
+        <input name="q" onChange={updateFilter} placeholder="Rechercher un produit" type="search" value={filters.q} />
+        <select name="category_id" onChange={updateFilter} value={filters.category_id}><option value="">Toutes les categories</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select>
+        <input min="0" name="min_price" onChange={updateFilter} placeholder="Prix min." type="number" value={filters.min_price} />
+        <input min="0" name="max_price" onChange={updateFilter} placeholder="Prix max." type="number" value={filters.max_price} />
+        <select name="sort" onChange={updateFilter} value={filters.sort}><option value="newest">Plus recents</option><option value="popular">Populaires</option><option value="cheapest">Moins chers</option><option value="most_rated">Mieux notes</option></select>
       </div>
-
-      <div className="filter-bar">
-        <input
-          name="q"
-          onChange={updateFilter}
-          placeholder="Rechercher un produit"
-          type="search"
-          value={filters.q}
-        />
-        <select name="category_id" onChange={updateFilter} value={filters.category_id}>
-          <option value="">Toutes les categories</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </select>
-        <select name="sort" onChange={updateFilter} value={filters.sort}>
-          <option value="newest">Plus recents</option>
-          <option value="popular">Populaires</option>
-          <option value="cheapest">Moins chers</option>
-          <option value="most_rated">Mieux notes</option>
-        </select>
-      </div>
-
       <StatusMessage message={message} type={message.includes('ajoute') ? 'success' : 'error'} />
-
-      {isLoading ? (
-        <p className="panel">Chargement du catalogue...</p>
-      ) : products.length === 0 ? (
-        <p className="panel">Aucun produit ne correspond a la recherche.</p>
-      ) : (
-        <div className="product-grid">
-          {products.map((product) => (
-            <article className="product-card" key={product.id}>
-              <div className="product-image">
-                {product.image ? (
-                  <img alt={product.title} src={resolveMediaUrl(product.image)} />
-                ) : (
-                  <span>{product.title?.slice(0, 2).toUpperCase()}</span>
-                )}
-              </div>
-              <div className="product-body">
-                <h2>{product.title}</h2>
-                <p className="muted">Vendeur : {product.seller?.name ?? 'N/A'}</p>
-                <p className="price-line">
-                  {product.is_on_sale && <span className="old-price">{product.price} EUR</span>}
-                  <strong>{product.effective_price ?? product.price} EUR</strong>
-                </p>
-                <p className="muted">Note : {product.rating ?? '0.00'} / 5</p>
-                <button
-                  className="ghost-button full-width"
-                  onClick={() => handleAddToCart(product.id)}
-                  type="button"
-                >
-                  Ajouter au panier
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
-
-      {pagination && (
-        <p className="muted pagination-note">
-          Page {pagination.current_page} / {pagination.last_page} - {pagination.total} produits
-        </p>
-      )}
+      {isLoading ? <p className="panel">Chargement du catalogue...</p> : products.length === 0 ? <p className="panel empty-state">Aucun produit ne correspond a votre recherche.</p> : <div className="product-grid">{products.map((product) => <ProductCard key={product.id} onAdd={(id) => runAction(() => addToCart(id), 'Produit ajoute au panier.')} onFavorite={isAuthenticated ? (id) => runAction(() => api.post('/favorites/add', { product_id: id }), 'Produit ajoute aux favoris.') : null} product={product} />)}</div>}
+      <Pagination pagination={pagination} onPageChange={(page) => { const next = new URLSearchParams(searchParams); next.set('page', page); setSearchParams(next); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />
     </section>
   )
 }

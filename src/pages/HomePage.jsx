@@ -11,7 +11,7 @@ import {
   Users,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import api, { resolveMediaUrl } from '../services/api'
 
@@ -26,6 +26,7 @@ const fallbackProducts = [
 
 function HomePage() {
   const { isAuthenticated } = useAuth()
+  const navigate = useNavigate()
   const [categoryTotal, setCategoryTotal] = useState(35)
   const [productTotal, setProductTotal] = useState(120)
   const [recentProducts, setRecentProducts] = useState(fallbackProducts)
@@ -50,6 +51,15 @@ function HomePage() {
   }, [])
 
   const previewProducts = recentProducts.slice(0, 3)
+
+  const addFavorite = async (productId) => {
+    if (!isAuthenticated) {
+      navigate('/login')
+      return
+    }
+    if (String(productId).startsWith('demo-')) return
+    await api.post('/favorites/add', { product_id: productId })
+  }
 
   return (
     <div className="home-page">
@@ -170,7 +180,7 @@ function HomePage() {
                   ) : (
                     <ShoppingBag size={34} aria-hidden="true" />
                   )}
-                  <button type="button" aria-label={`Ajouter ${product.title} aux favoris`}>
+                  <button type="button" onClick={() => addFavorite(product.id)} aria-label={`Ajouter ${product.title} aux favoris`}>
                     <Heart size={17} aria-hidden="true" />
                   </button>
                 </div>
