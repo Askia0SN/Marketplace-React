@@ -2,6 +2,13 @@
 
 Frontend React/Vite pour l'API Laravel EPF Marketplace.
 
+## Liens du projet
+
+- Frontend GitHub : `https://github.com/Askia0SN/Marketplace-React`
+- Backend GitHub : `https://github.com/Askia0SN/Backend_Marketplace`
+- Application Vercel : `https://marketplace-react-lovat.vercel.app`
+- API Railway : `https://backendmarketplace-production.up.railway.app/api`
+
 ## Prerequis
 
 - Node.js
@@ -61,6 +68,32 @@ npm run dev
 npm run build
 npm run lint
 ```
+
+## Deploiement Vercel
+
+Le projet est deployable sur Vercel avec le preset **Vite**.
+
+Configuration attendue :
+
+```text
+Install Command: npm install
+Build Command: npm run build
+Output Directory: dist
+```
+
+Variable d'environnement a renseigner dans Vercel :
+
+```env
+VITE_API_URL=https://backendmarketplace-production.up.railway.app/api
+```
+
+Le fichier `vercel.json` contient une regle de rewrite vers `index.html`.
+Elle permet aux routes React comme `/products`, `/seller` ou `/admin` de fonctionner apres un rafraichissement de page.
+
+## Auteurs
+
+- Mouhamed Lamine Toure
+- Moustapha Thiam
 
 ## Fonctionnalites deja mises en place
 
